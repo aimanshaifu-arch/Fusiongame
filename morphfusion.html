@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Morph Fusion🧪</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background:#e0f7fa;
+  margin:0;
+  padding:20px;
+}
+
+/* ===== Tutorial Overlay ===== */
+#tutorialOverlay{
+  position:fixed;
+  top:0; left:0;
+  width:100%;
+  height:100%;
+  background:rgba(0, 0, 0, 0.6);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  z-index:9999;
+}
+#tutorialBox{
+  background:#fff;
+  max-width:520px;
+  padding:20px;
+  border-radius:12px;
+  position:relative;
+  animation:fadeIn 0.4s ease;
+}
+#tutorialBox h2{
+  margin-top:0;
+  color:#ff5722;
+}
+#closeTutorial{
+  position:absolute;
+  top:10px;
+  right:14px;
+  font-size:20px;
+  cursor:pointer;
+  font-weight:bold;
+}
+
+/* ===== Main UI ===== */
+h1, .credit { text-align:center; color:#333; }
+.credit { font-size:14px; margin-bottom:20px; }
+
+.grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(120px,1fr));
+  gap:10px;
+  margin-bottom:20px;
+}
+.item {
+  border:2px solid #333;
+  border-radius:10px;
+  padding:15px;
+  background:#fff;
+  cursor:pointer;
+  transition:0.3s;
+  min-height:50px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.item:hover { background:#ffe0b2; transform:scale(1.05); }
+.item.selected {
+  border-color:#ff5722;
+  box-shadow:0 0 15px #ff5722;
+  transform:scale(1.1);
+}
+
+#craftBtn {
+  display:block;
+  margin:0 auto 20px auto;
+  padding:10px 20px;
+  font-size:16px;
+  background:#ff5722;
+  color:#fff;
+  border:none;
+  border-radius:8px;
+  cursor:pointer;
+}
+#craftBtn:hover { background:#e64a19; }
+
+.fusion-result {
+  font-size:14px;
+  padding:15px;
+  border:2px solid #333;
+  border-radius:10px;
+  background:#fff;
+  max-width:700px;
+  margin:10px auto;
+  display:none;
+  animation:fadeIn 0.5s ease forwards;
+}
+.stars span {
+  color:#ffeb3b;
+  font-size:22px;
+  opacity:0;
+  animation:starAnim 0.5s forwards;
+}
+.fusion-title {
+  font-weight:bold;
+  color:#ff5722;
+  font-size:16px;
+}
+
+@keyframes fadeIn {
+  from{opacity:0; transform:scale(0.8);}
+  to{opacity:1; transform:scale(1);}
+}
+@keyframes starAnim {
+  to{opacity:1;}
+}
+.glow {
+  animation: glowAnim 1s infinite alternate;
+}
+@keyframes glowAnim {
+  from{box-shadow:0 0 5px #ff5722;}
+  to{box-shadow:0 0 20px #ff5722;}
+}
+</style>
+</head>
+
+<body>
+
+<!-- ===== Tutorial ===== -->
+<div id="tutorialOverlay">
+  <div id="tutorialBox">
+    <div id="closeTutorial">✖</div>
+    <h2>How to Play 🧪</h2>
+    <p>1️⃣ Select <b>2 to 4 items</b> from the list.</p>
+    <p>2️⃣ Selected items will glow.</p>
+    <p>3️⃣ Press the <b>Fusion</b> button.</p>
+    <p>4️⃣ A new fusion will be created with a ⭐ rating.</p>
+    <p>💡 Tip: Try crazy combinations to discover rare fusions!</p>
+  </div>
+</div>
+
+<h1>Morph Fusion🧪</h1>
+<div class="credit">Created by Anonymous from Malaysia</div>
+
+<div class="grid" id="itemGrid"></div>
+<button id="craftBtn">Fusion</button>
+<div id="fusionContainer"></div>
+
+<script>
+/* Close tutorial */
+document.getElementById("closeTutorial").onclick = () => {
+  document.getElementById("tutorialOverlay").style.display = "none";
+};
+
+const items = [
+  {name:"Pikachu", info:"Generates electricity."},
+  {name:"Charmander", info:"Breathes fire."},
+  {name:"Squirtle", info:"Can swim and shoot water."},
+  {name:"Giraffe", info:"Has a long neck."},
+  {name:"Tiger", info:"Fast and powerful."},
+  {name:"Dragon", info:"Mythical creature that breathes fire."},
+  {name:"Mermaid", info:"Half human, half fish."},
+  {name:"Lion", info:"King of the jungle."},
+  {name:"Elephant", info:"Large and intelligent."},
+  {name:"Horse", info:"Fast and strong."},
+  {name:"Ninja", info:"Stealthy and silent movements."},
+  {name:"Flash", info:"Faster than light."},
+  {name:"Earth", info:"The blue and green planet."},
+  {name:"Mars", info:"The red planet."},
+  {name:"Jupiter", info:"The largest planet."},
+  {name:"Tree", info:"Green and life-giving."},
+  {name:"Sun", info:"A very hot star."},
+  {name:"Moon", info:"Earth's natural satellite."},
+  {name:"Cat", info:"Agile and friendly."},
+  {name:"Dog", info:"Loyal and smart."},
+  {name:"Penguin", info:"Can swim."},
+  {name:"Owl", info:"Expert hunter."},
+  {name:"Rabbit", info:"Cute and fast."},
+  {name:"Bear", info:"Big and strong."},
+  {name:"Wolf", info:"Strong pack teamwork."},
+  {name:"Deer", info:"Agile and gentle."},
+  {name:"Kangaroo", info:"Jumps very high."},
+  {name:"Panda", info:"Cute and eats bamboo."},
+  {name:"Crocodile", info:"Dangerous and powerful."},
+  {name:"Snake", info:"Venomous and slippery."},
+  {name:"Frog", info:"Jumps and croaks."},
+  {name:"Parrot", info:"Can mimic sounds."},
+  {name:"Eagle", info:"Master of flight and hunting."},
+  {name:"Shark", info:"Ocean predator."},
+  {name:"Octopus", info:"Very intelligent and color-changing."},
+  {name:"Butterfly", info:"Beautiful and colorful."},
+  {name:"Bee", info:"Makes honey."},
+  {name:"Ant", info:"Works in colonies."},
+  {name:"Cheetah", info:"Extremely fast."},
+  {name:"Moose", info:"Large and powerful."},
+  {name:"Hippo", info:"Huge and strong."},
+  {name:"Raccoon", info:"Smart and sneaky."},
+  {name:"Swan", info:"Elegant and graceful."},
+  {name:"Goat", info:"Great climber."},
+  {name:"Sheep", info:"Woolly and gentle."},
+  {name:"Chicken", info:"Lays eggs."},
+  {name:"Iron Man", info:"Genius in a powerful suit."},
+  {name:"Hulk", info:"Green and incredibly strong."},
+  {name:"Thor", info:"God of thunder."},
+  {name:"Venus", info:"Extremely hot planet."},
+  {name:"Saturn", info:"Planet with rings."},
+  {name:"Neptune", info:"Deep blue planet."},
+  {name:"Pluto", info:"Dwarf planet."},
+  {name:"Comet", info:"Fast-moving space object."},
+  {name:"Star", info:"Distant glowing star."},
+  {name:"Rocket", info:"Space vehicle."},
+  {name:"Diamond", info:"Precious gemstone."},
+  {name:"Gold", info:"Valuable metal."},
+  {name:"Silver", info:"Shiny metal."},
+  {name:"Phoenix", info:"Mythical bird that resurrects."},
+  {name:"Unicorn", info:"Mythical horned horse."},
+  {name:"Fairy", info:"Small magical being."},
+  {name:"Wizard", info:"Master of magic."},
+  {name:"Alien", info:"Extraterrestrial being."},
+  {name:"Robot", info:"Intelligent machine."},
+  {name:"Volcano", info:"Active volcanic mountain."},
+  {name:"Ocean", info:"Vast body of water."}
+];
+
+const selectedItems = [];
+const grid = document.getElementById("itemGrid");
+const fusionContainer = document.getElementById("fusionContainer");
+
+items.forEach((item,index)=>{
+  const div = document.createElement("div");
+  div.classList.add("item");
+  div.textContent = item.name;
+  div.onclick = () => {
+    if(div.classList.contains("selected")){
+      div.classList.remove("selected");
+      selectedItems.splice(selectedItems.indexOf(index),1);
+    } else if(selectedItems.length < 4){
+      div.classList.add("selected");
+      selectedItems.push(index);
+    } else {
+      alert("You can select a maximum of 4 items only!");
+    }
+  };
+  grid.appendChild(div);
+});
+
+document.getElementById("craftBtn").onclick = () => {
+  if(selectedItems.length < 2){
+    alert("You must pick at least 2 items!");
+    return;
+  }
+
+  const names = selectedItems.map(i=>items[i].name);
+  const fusionName = names.map(n=>n.slice(0,2)).join("") + "X";
+  const starRating = Math.floor(Math.random()*20)+1;
+
+  let stars = "";
+  for(let i=0;i<starRating;i++){
+    stars += `<span style="animation-delay:${i*0.05}s">⭐</span>`;
+  }
+
+  fusionContainer.innerHTML = `
+    <div class="fusion-result glow" style="display:block">
+      <h3 class="fusion-title">${fusionName}</h3>
+      <p>Abilities: ${names.map(n=>items.find(it=>it.name===n).info).join(" / ")}</p>
+      <div class="stars">${stars}</div>
+      <p>Star Rating: ${starRating}/20</p>
+    </div>
+  `;
+
+  document.querySelectorAll(".item.selected").forEach(el=>el.classList.remove("selected"));
+  selectedItems.length = 0;
+};
+</script>
+
+</body>
+</html>
